@@ -24,6 +24,28 @@ TurkOS is an independent, open-source operating system written from scratch — 
 
 It is written using **öz Türkçe** (pure Turkish) identifiers throughout the codebase — function names, variable names, struct fields — as a deliberate design choice. It's both a statement of identity and a small act of defiance against the assumption that systems code has to read in English to be taken seriously. Comments, commit messages, and documentation are in English so the project stays approachable to the global open-source community; the code itself speaks Turkish.
 
+## Download and run
+
+Every release is built and boot-tested by CI before it is published. Download `turkos-<version>.img` and `SHA256SUMS` from the [Releases page](https://github.com/DeveloperBatuhanALGUL/TurkOS/releases).
+
+Check that the download is intact:
+
+```bash
+shasum -a 256 -c SHA256SUMS
+```
+
+On Linux use `sha256sum -c SHA256SUMS`. This proves the file was not damaged in transit. It does not yet prove who made it: signed releases with a post-quantum signature (SLH-DSA) are on the roadmap.
+
+Run it in QEMU (`brew install qemu` on macOS, `apt install qemu-system-x86` on Debian and Ubuntu):
+
+```bash
+qemu-system-i386 -cpu qemu32,+pae,+nx -drive format=raw,file=turkos-0.1.0.img
+```
+
+A normal boot sets up every protection layer and ends with `TurkOS hazir. Surum 0.1.0`. There is no shell yet; that is the next milestone.
+
+Real hardware: the image boots through a legacy BIOS (or UEFI with CSM enabled). It has not been tested on physical machines yet. Writing the image to a USB stick erases everything on that stick.
+
 ## Origin
 
 The project was started independently by **Batuhan ALGÜL** on **September 9, 2024**. Development began privately; the public GitHub history starts later and does not reflect the full timeline — what you see here is the open-source mirror of ongoing work, not the whole story from day one.
