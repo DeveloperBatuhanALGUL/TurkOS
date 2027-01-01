@@ -5,6 +5,7 @@ on:
     branches: [ main ]
   push:
     branches: [ main ]
+    tags: [ 'v*' ]
 
 jobs:
   static-checks:
@@ -101,6 +102,14 @@ jobs:
           chmod +x batuss-derle.sh
           ./batuss-derle.sh
 
+      - name: Keep the tested release image
+        run: |
+          SURUM=$(sed -n 's/^#define TURKOS_SURUM "\(.*\)"$/\1/p' çekirdek/surum.h)
+          test -n "$SURUM" || { echo "FAILED: version not found in çekirdek/surum.h"; exit 1; }
+          mkdir -p dagitim
+          cp derleme/turkos.img "dagitim/turkos-$SURUM.img"
+          echo "Release image: dagitim/turkos-$SURUM.img"
+
       - name: Boot test in QEMU from the disk image (with and without NX)
         run: |
           for ISLEMCI in "qemu32" "qemu32,+pae,+nx"; do
@@ -193,3 +202,40 @@ jobs:
           grep -q "Alarm Sayisi" oz_kayit.txt || { echo "FAILED: the self-test did not run"; exit 1; }
           grep -q "SISTEM KILITLENDI" oz_kayit.txt || { echo "FAILED: the self-test did not reach the DEVRIYE lockdown"; exit 1; }
           echo "OK: the self-test raised its alarms and the DEVRIYE locked the system down."
+
+      - name: Upload the tested release image
+        uses: actions/upload-artifact@v4
+        with:
+          name: turkos-img
+          path: dagitim/
+
+  release:
+    name: Publish release
+    runs-on: ubuntu-latest
+    needs: build-and-boot
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: turkos-img
+          path: dagitim
+
+      - name: Check that the tag matches the kernel version
+        run: |
+          SURUM=$(sed -n 's/^#define TURKOS_SURUM "\(.*\)"$/\1/p' çekirdek/surum.h)
+          test "v$SURUM" = "$GITHUB_REF_NAME" || { echo "FAILED: tag $GITHUB_REF_NAME does not match kernel version $SURUM"; exit 1; }
+          test -f "dagitim/turkos-$SURUM.img" || { echo "FAILED: tested image missing"; exit 1; }
+          test -f "surum-notlari/$GITHUB_REF_NAME.md" || { echo "FAILED: release notes surum-notlari/$GITHUB_REF_NAME.md missing"; exit 1; }
+
+      - name: Create checksums and publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dagitim
+          sha256sum turkos-*.img > SHA256SUMS
+          cat SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" turkos-*.img SHA256SUMS --title "TurkOS $GITHUB_REF_NAME" --notes-file "../surum-notlari/$GITHUB_REF_NAME.md"
