@@ -1,5 +1,6 @@
 #include "../sürücüler/görüntü.h"
 #include "gdt.h"
+#include "testler.h"
 #include "islemci.h"
 #include "../sürücüler/klavye.h"
 #include "../donanım/kkt/kesme_kapisi.h"
@@ -56,6 +57,7 @@ void gorev_a_fonksiyon(void)
     yigin_boz();
     goruntu_yaz("TEST: BOZMA YAKALANMADI\n");
 #endif
+    testler_calistir();
     for (;;)
     {
         goruntu_yaz("A");
