@@ -117,8 +117,9 @@ jobs:
             if grep -q "PANIGI" kayit.txt; then echo "FAILED: kernel panic on boot ($ISLEMCI)"; exit 1; fi
             grep -q "Islemci: PAE var" kayit.txt || { echo "FAILED: PAE was not detected ($ISLEMCI)"; exit 1; }
             grep -q "$BEKLENEN" kayit.txt || { echo "FAILED: expected '$BEKLENEN' ($ISLEMCI)"; exit 1; }
-            grep -q "SISTEM KILITLENDI" kayit.txt || { echo "FAILED: self-test did not reach the DEVRIYE lockdown ($ISLEMCI)"; exit 1; }
-            echo "OK: $ISLEMCI booted, features detected correctly, DEVRIYE lockdown reached."
+            grep -q "TurkOS hazir" kayit.txt || { echo "FAILED: the kernel did not reach the ready state ($ISLEMCI)"; exit 1; }
+            if grep -q "SISTEM KILITLENDI" kayit.txt; then echo "FAILED: a normal boot locked down ($ISLEMCI)"; exit 1; fi
+            echo "OK: $ISLEMCI booted, features detected correctly, ready state reached."
           done
 
       - name: Boot sector rejects a corrupted kernel
@@ -179,3 +180,16 @@ jobs:
           done
           if grep -q "PANIGI" cagri_kayit.txt; then echo "FAILED: kernel panic"; exit 1; fi
           echo "OK: the system call gate accepted user memory and rejected kernel, unterminated and out-of-range pointers."
+
+      - name: Self-test locks the system down (test build)
+        run: |
+          export PATH="$HOME/opt/cross/bin:$PATH"
+          export LANG=en_US.UTF-8
+          TURKOS_TEST=OZ_DENETIM ./batuss-derle.sh
+          rm -f oz_kayit.txt
+          ( sleep 8; echo "quit" ) | timeout 60 qemu-system-i386 -cpu "qemu32,+pae,+nx" -drive format=raw,file=derleme/turkos.img -display none -no-reboot -no-shutdown -monitor stdio -debugcon file:oz_kayit.txt > qemu_monitor.log 2>&1 || true
+          cat oz_kayit.txt
+          echo
+          grep -q "Alarm Sayisi" oz_kayit.txt || { echo "FAILED: the self-test did not run"; exit 1; }
+          grep -q "SISTEM KILITLENDI" oz_kayit.txt || { echo "FAILED: the self-test did not reach the DEVRIYE lockdown"; exit 1; }
+          echo "OK: the self-test raised its alarms and the DEVRIYE locked the system down."
