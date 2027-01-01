@@ -84,6 +84,25 @@ int sayfalama_koruma_sayfasi_kur(unsigned int adres)
     return 1;
 }
 
+static int aralik_icinde_mi(unsigned int adres, unsigned int uzunluk, unsigned int bas, unsigned int son)
+{
+    unsigned int bitis = adres + uzunluk;
+
+    if (bitis < adres)
+        return 0;
+    return adres >= bas && bitis <= son;
+}
+
+int sayfalama_kullanici_okunabilir_mi(unsigned int adres, unsigned int uzunluk)
+{
+    return aralik_icinde_mi(adres, uzunluk, (unsigned int)kullanici_metin_baslangici, (unsigned int)kullanici_veri_sonu);
+}
+
+int sayfalama_kullanici_yazilabilir_mi(unsigned int adres, unsigned int uzunluk)
+{
+    return aralik_icinde_mi(adres, uzunluk, (unsigned int)kullanici_veri_baslangici, (unsigned int)kullanici_veri_sonu);
+}
+
 int sayfalama_koruma_sayfasi_mi(unsigned int adres)
 {
     unsigned int sayfa = adres & ~(unsigned int)(SAYFA_BOYUTU - 1);

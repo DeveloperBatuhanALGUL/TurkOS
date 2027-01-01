@@ -96,9 +96,23 @@ ISTISNA_HATASIZ 31
 .global int80_giris
 int80_giris:
 pusha
+push %ds
+push %es
+push %fs
+push %gs
+mov $0x10, %cx
+mov %cx, %ds
+mov %cx, %es
+mov %cx, %fs
+mov %cx, %gs
 push %ebx
 push %eax
 call sistem_cagrisi_isleyici
 add $8, %esp
+mov %eax, 44(%esp)
+pop %gs
+pop %fs
+pop %es
+pop %ds
 popa
 iret
