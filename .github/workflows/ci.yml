@@ -164,3 +164,18 @@ jobs:
           grep -q "Yigin Bozulmasi (Stack Smashing)" bozma_kayit.txt || { echo "FAILED: the smashed stack was not detected"; exit 1; }
           if grep -q "BOZMA YAKALANMADI" bozma_kayit.txt; then echo "FAILED: a function with a smashed stack returned"; exit 1; fi
           echo "OK: the stack canary caught the overwrite before the function returned."
+
+      - name: System call gate rejects kernel pointers (test build)
+        run: |
+          export PATH="$HOME/opt/cross/bin:$PATH"
+          export LANG=en_US.UTF-8
+          TURKOS_TEST=SISTEM_CAGRISI ./batuss-derle.sh
+          rm -f cagri_kayit.txt
+          ( sleep 8; echo "quit" ) | timeout 60 qemu-system-i386 -cpu "qemu32,+pae,+nx" -drive format=raw,file=derleme/turkos.img -display none -no-reboot -no-shutdown -monitor stdio -debugcon file:cagri_kayit.txt > qemu_monitor.log 2>&1 || true
+          cat cagri_kayit.txt
+          echo
+          for B in "TEST: kullanici alanindan yazildi" "gecerli adres sonucu 0x00000000" "cekirdek adresi sonucu 0xFFFFFFFE" "sonsuz dizgi sonucu 0xFFFFFFFD" "sinir asimi sonucu 0xFFFFFFFE" "bilinmeyen cagri sonucu 0xFFFFFFFF"; do
+            grep -q "$B" cagri_kayit.txt || { echo "FAILED: expected '$B'"; exit 1; }
+          done
+          if grep -q "PANIGI" cagri_kayit.txt; then echo "FAILED: kernel panic"; exit 1; fi
+          echo "OK: the system call gate accepted user memory and rejected kernel, unterminated and out-of-range pointers."

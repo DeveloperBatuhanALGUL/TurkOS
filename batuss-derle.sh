@@ -79,6 +79,7 @@ $CC -c çekirdek/ana.c -o derleme/ana.o
 $CC -c çekirdek/gdt.c -o derleme/gdt.o
 $CC -c çekirdek/islemci.c -o derleme/islemci.o
 $CC -c çekirdek/yigin_bekcisi.c -o derleme/yigin_bekcisi.o
+$CC -c çekirdek/testler.c -o derleme/testler.o
 $CC -c çekirdek/panik.c -o derleme/panik.o
 $CC -c çekirdek/istisnalar.c -o derleme/istisnalar.o
 $CC -c çekirdek/kullanici_modu.c -o derleme/kullanici_modu.o
@@ -100,7 +101,7 @@ echo "--- Link ediliyor ---"
 i686-elf-ld -T önyükleyici/orhun.ld -o derleme/turkos.elf \
   derleme/baslangic.o derleme/gdt_giris.o derleme/kesme_vektorleri.o \
   derleme/sayfalama_giris.o derleme/kullanici_modu_giris.o derleme/gorev_gecis.o \
-  derleme/ana.o derleme/gdt.o derleme/islemci.o derleme/yigin_bekcisi.o derleme/panik.o derleme/istisnalar.o \
+  derleme/ana.o derleme/gdt.o derleme/islemci.o derleme/yigin_bekcisi.o derleme/testler.o derleme/panik.o derleme/istisnalar.o \
   derleme/kullanici_modu.o derleme/sistem_cagrisi.o derleme/gorev.o \
   derleme/denetim_otobusu.o derleme/gorev_denetleyici.o derleme/bellek_denetleyici.o \
   derleme/kesme_denetleyici.o derleme/devriye.o derleme/goruntu.o derleme/klavye.o \
@@ -108,7 +109,7 @@ i686-elf-ld -T önyükleyici/orhun.ld -o derleme/turkos.elf \
 
 echo "--- Disk imaji olusturuluyor ---"
 command -v nasm >/dev/null 2>&1 || { echo "HATA: nasm bulunamadi. Kurulum icin: brew install nasm (macOS) veya sudo apt-get install nasm"; exit 1; }
-i686-elf-objcopy -O binary -j .text -j .rodata -j .data derleme/turkos.elf derleme/cekirdek.bin
+i686-elf-objcopy -O binary -j .text -j .rodata -j .kullanici_metin -j .kullanici_veri -j .data derleme/turkos.elf derleme/cekirdek.bin
 CEKIRDEK_BOYUT=$(wc -c < derleme/cekirdek.bin | tr -d ' ')
 CEKIRDEK_KESIM=$(( (CEKIRDEK_BOYUT + 511) / 512 ))
 CEKIRDEK_GIRIS=$(i686-elf-readelf -h derleme/turkos.elf | awk '/Entry point address/{print $4}')
