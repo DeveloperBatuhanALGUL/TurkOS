@@ -64,7 +64,7 @@ if [ -n "${TURKOS_TEST:-}" ]; then
 fi
 
 AS="i686-elf-as"
-CC="i686-elf-gcc -ffreestanding -fstack-protector-strong -fno-pic -nostdlib -Wall -Wextra -std=gnu99${TURKOS_TEST:+ -DTURKOS_TEST_$TURKOS_TEST}"
+CC="i686-elf-gcc -ffreestanding -fstack-protector-strong -fno-pic -nostdlib -Wall -Wextra -std=gnu99${TURKOS_TEST:+ -DTURKOS_TEST_KIPI -DTURKOS_TEST_$TURKOS_TEST}"
 
 echo "--- Assembly dosyalari derleniyor ---"
 $AS önyükleyici/başlangıç.s -o derleme/baslangic.o

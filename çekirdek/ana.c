@@ -1,6 +1,7 @@
 #include "../sürücüler/görüntü.h"
 #include "gdt.h"
 #include "testler.h"
+#include "surum.h"
 #include "islemci.h"
 #include "../sürücüler/klavye.h"
 #include "../donanım/kkt/kesme_kapisi.h"
@@ -47,7 +48,9 @@ static void yigin_boz(void)
 
 void gorev_a_fonksiyon(void)
 {
+#ifdef TURKOS_TEST_OZ_DENETIM
     int sayac = 0;
+#endif
 #ifdef TURKOS_TEST_YIGIN_TASMASI
     goruntu_yaz("TEST: yigin tasmasi deneniyor\n");
     yigin_tasir(0);
@@ -62,7 +65,10 @@ void gorev_a_fonksiyon(void)
     {
         goruntu_yaz("A");
         gorev_yield();
+#ifdef TURKOS_TEST_OZ_DENETIM
         sayac++;
+#endif
+#ifdef TURKOS_TEST_OZ_DENETIM
         if (sayac == 5)
         {
             void *test_blok = kmalloc(64);
@@ -79,6 +85,7 @@ void gorev_a_fonksiyon(void)
             goruntu_yaz_hex(denetim_alarm_sayisi());
             goruntu_yaz("\n");
         }
+#endif
         goruntu_yaz("[T:");
         goruntu_yaz_hex(zamanlayici_tik_sayisi());
         goruntu_yaz("]");
@@ -136,6 +143,7 @@ void cekirdek_ana(void)
     kesme_denetleyici_baslat();
     devriye_baslat();
 
+#ifdef TURKOS_TEST_KIPI
     goruntu_yaz("Gorev Degisimi Deneniyor: ");
 
     gorev_t *gorev_a = gorev_olustur(gorev_a_fonksiyon, (unsigned int *)(gorev_a_alani + SAYFA_BOYUTU), SAYFA_BOYUTU);
@@ -145,7 +153,10 @@ void cekirdek_ana(void)
     gorev_zincirle(gorev_b, gorev_a);
 
     gorev_baslat(gorev_a);
+#else
+    goruntu_yaz("\nTurkOS hazir. Surum " TURKOS_SURUM "\n");
+#endif
 
     for (;;)
-        ;
+        __asm__ volatile ("hlt");
 }
